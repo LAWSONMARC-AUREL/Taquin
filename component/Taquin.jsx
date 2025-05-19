@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Modal, Text } from "react-native";
 import Title from "./Title";
 import TileGrid from "./TileGrid";
 import PictureSelector from "./PictureSelector";
@@ -8,6 +8,9 @@ import Score from "./Score";
 
 export default function Taquin() {
   const [dimension, setDimension] = useState(0);
+  const [score, setScore] = useState(0);
+  const [isVictory, setIsVictory] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
 
   const onLayout = (event) => {
     const { width, height } = event.nativeEvent.layout;
@@ -16,12 +19,32 @@ export default function Taquin() {
     setDimension(minDim);
   };
 
+  const incrementScore = () => {
+    setScore(score + 1);
+  };
+
+  const handleVictory = () => {
+    setIsVictory(true);
+    setModalVisible(true);
+  };
+
   return (
     <View style={styles.container} onLayout={onLayout}>
+      <Modal animationType="slide" transparent={true} visible={modalVisible}>
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalText}>🏆 WIN WIN 🏆</Text>
+          </View>
+        </View>
+      </Modal>
       <Title />
       <View>
-        <Score value={42} />
-        <TileGrid dimension={dimension} />
+        <Score value={score} />
+        <TileGrid
+          dimension={dimension}
+          onValidMove={incrementScore}
+          onVictory={handleVictory}
+        />
       </View>
       <PictureSelector />
       <Footer />
@@ -37,5 +60,23 @@ const styles = StyleSheet.create({
     padding: 10,
     backgroundColor: "#f5fcff",
     alignItems: "center",
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.5)", // fond semi-transparent
+  },
+  modalContent: {
+    backgroundColor: "#fff",
+    padding: 30,
+    borderRadius: 10,
+    alignItems: "center",
+    elevation: 5,
+  },
+  modalText: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#333",
   },
 });

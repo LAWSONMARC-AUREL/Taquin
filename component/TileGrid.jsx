@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import PropTypes from "prop-types";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Tile from "./Tile";
 
 function getNeighbors(index) {
@@ -24,10 +24,17 @@ function shuffleTiles(tilesValues) {
   }
   return shuffledTiles;
 }
-export default function TileGrid({ dimension }) {
+export default function TileGrid({ dimension, onValidMove, onVictory }) {
+  const solvedState = [1, 2, 3, 4, 5, 6, 7, 8, 0];
   const [tilesValues, setTilesValues] = useState(
     shuffleTiles([1, 2, 3, 4, 5, 6, 7, 8, 0]),
   );
+
+  useEffect(() => {
+    if (tilesValues.every((val, index) => val === solvedState[index])) {
+      onVictory();
+    }
+  }, [tilesValues]);
   const tileSize = dimension / 3;
   const tilePress = (tileNumber) => {
     const indexTile = tilesValues.indexOf(tileNumber);
@@ -39,7 +46,7 @@ export default function TileGrid({ dimension }) {
       const temp = newTiles[indexEmpty];
       newTiles[indexEmpty] = newTiles[indexTile];
       newTiles[indexTile] = temp;
-
+      onValidMove();
       setTilesValues(newTiles);
     }
   };
@@ -59,6 +66,8 @@ export default function TileGrid({ dimension }) {
 }
 TileGrid.propTypes = {
   dimension: PropTypes.number.isRequired,
+  onValidMove: PropTypes.func.isRequired,
+  onVictory: PropTypes.func.isRequired,
 };
 const styles = StyleSheet.create({
   grid: {
