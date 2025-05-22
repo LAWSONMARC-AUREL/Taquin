@@ -14,7 +14,7 @@ function getNeighbors(index) {
 function shuffleTiles(tilesValues) {
   let shuffledTiles = [...tilesValues];
   let emptyTile = shuffledTiles.indexOf(0);
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 1; i++) {
     const voisins = getNeighbors(emptyTile);
     const randomNeighbor = voisins[Math.floor(Math.random() * voisins.length)];
     let temp = shuffledTiles[emptyTile];
@@ -30,6 +30,7 @@ export default function TileGrid({
   onVictory,
   gameId,
   isReset,
+  sourcePicture,
 }) {
   const solvedState = [1, 2, 3, 4, 5, 6, 7, 8, 0];
   const [initialStateTiles, setInitialStateTiles] = useState(
@@ -76,8 +77,8 @@ export default function TileGrid({
     >
       {/*<Text style={styles.text}>TileGrid</Text>*/}
       {tilesValues.map((val, index) => (
-        <TouchableOpacity key={index} onPress={() => tilePress(val)}>
-          <Tile value={val} tileSize={tileSize} />
+        <TouchableOpacity style={{width: tileSize, height: tileSize}} key={index} onPress={() => tilePress(val)}>
+          <Tile  sourcePicture={sourcePicture} value={val} tileSize={tileSize} />
         </TouchableOpacity>
       ))}
     </View>
@@ -89,6 +90,7 @@ TileGrid.propTypes = {
   isReset: PropTypes.bool.isRequired,
   onValidMove: PropTypes.func.isRequired,
   onVictory: PropTypes.func.isRequired,
+  sourcePicture: PropTypes.oneOfType([PropTypes.number, PropTypes.object]),
 };
 const styles = StyleSheet.create({
   grid: {

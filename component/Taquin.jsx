@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, StyleSheet, Modal, Text } from "react-native";
+import { View, StyleSheet, Modal, Text, Pressable } from "react-native";
 import { Image } from "expo-image";
 import Title from "./Title";
 import TileGrid from "./TileGrid";
@@ -14,6 +14,9 @@ export default function Taquin() {
   const [modalVisible, setModalVisible] = useState(false);
   const [gameId, setGameId] = useState(false);
   const [isReset, setIsReset] = useState(false);
+  const [sourcePicture, setSourcePicture] = useState({
+    uri: "https://www.freedigitalphotos.net/images/img/homepage/87357.jpg"
+  });
 
   const onLayout = (event) => {
     const { width, height } = event.nativeEvent.layout;
@@ -50,11 +53,16 @@ export default function Taquin() {
         visible={modalVisible}
         onRequestClose={() => setModalVisible(false)}
       >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalContent}>
+        <Pressable
+          style={styles.modalContainer}
+          onPress={() => setModalVisible(false)}
+        >
+          <View
+            style={styles.modalContent}
+          >
             <Text style={styles.modalText}>🏆 WIN WIN 🏆</Text>
           </View>
-        </View>
+        </Pressable>
       </Modal>
       <Title />
       <View>
@@ -73,6 +81,7 @@ export default function Taquin() {
             onVictory={handleVictory}
             gameId={gameId}
             isReset={isReset}
+            sourcePicture={sourcePicture}
           />
         )}
       </View>
