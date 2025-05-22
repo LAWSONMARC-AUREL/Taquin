@@ -24,17 +24,36 @@ function shuffleTiles(tilesValues) {
   }
   return shuffledTiles;
 }
-export default function TileGrid({ dimension, onValidMove, onVictory }) {
+export default function TileGrid({
+  dimension,
+  onValidMove,
+  onVictory,
+  gameId,
+  isReset,
+}) {
   const solvedState = [1, 2, 3, 4, 5, 6, 7, 8, 0];
-  const [tilesValues, setTilesValues] = useState(
-    shuffleTiles([1, 2, 3, 4, 5, 6, 7, 8, 0]),
+  const [initialStateTiles, setInitialStateTiles] = useState(
+    shuffleTiles(solvedState),
   );
+
+  const [tilesValues, setTilesValues] = useState(initialStateTiles);
 
   useEffect(() => {
     if (tilesValues.every((val, index) => val === solvedState[index])) {
       onVictory();
     }
   }, [tilesValues]);
+
+  useEffect(() => {
+    const newInitial = shuffleTiles(solvedState);
+    setInitialStateTiles(newInitial);
+    setTilesValues(newInitial);
+  }, [gameId]);
+
+  useEffect(() => {
+    setTilesValues(initialStateTiles);
+  }, [isReset]);
+
   const tileSize = dimension / 3;
   const tilePress = (tileNumber) => {
     const indexTile = tilesValues.indexOf(tileNumber);
@@ -66,6 +85,8 @@ export default function TileGrid({ dimension, onValidMove, onVictory }) {
 }
 TileGrid.propTypes = {
   dimension: PropTypes.number.isRequired,
+  gameId: PropTypes.bool.isRequired,
+  isReset: PropTypes.bool.isRequired,
   onValidMove: PropTypes.func.isRequired,
   onVictory: PropTypes.func.isRequired,
 };

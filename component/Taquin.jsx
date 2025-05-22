@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, StyleSheet, Modal, Text } from "react-native";
+import { Image } from "expo-image";
 import Title from "./Title";
 import TileGrid from "./TileGrid";
 import PictureSelector from "./PictureSelector";
@@ -11,6 +12,8 @@ export default function Taquin() {
   const [score, setScore] = useState(0);
   const [isVictory, setIsVictory] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
+  const [gameId, setGameId] = useState(false);
+  const [isReset, setIsReset] = useState(false);
 
   const onLayout = (event) => {
     const { width, height } = event.nativeEvent.layout;
@@ -28,9 +31,25 @@ export default function Taquin() {
     setModalVisible(true);
   };
 
+  const newGame = () => {
+    setScore(0);
+    setIsVictory(false);
+    setGameId(!gameId);
+  };
+  const resetGame = () => {
+    setScore(0);
+    setIsVictory(false);
+    setIsReset(!isReset);
+  };
+
   return (
     <View style={styles.container} onLayout={onLayout}>
-      <Modal animationType="slide" transparent={true} visible={modalVisible}>
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
+      >
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
             <Text style={styles.modalText}>🏆 WIN WIN 🏆</Text>
@@ -40,14 +59,25 @@ export default function Taquin() {
       <Title />
       <View>
         <Score value={score} />
-        <TileGrid
-          dimension={dimension}
-          onValidMove={incrementScore}
-          onVictory={handleVictory}
-        />
+        {isVictory ? (
+          <Image
+            source={{
+              uri: "https://www.freedigitalphotos.net/images/img/homepage/87357.jpg",
+            }}
+            style={{ width: dimension, height: dimension, resizeMode: "cover" }}
+          />
+        ) : (
+          <TileGrid
+            dimension={dimension}
+            onValidMove={incrementScore}
+            onVictory={handleVictory}
+            gameId={gameId}
+            isReset={isReset}
+          />
+        )}
       </View>
       <PictureSelector />
-      <Footer />
+      <Footer onNew={newGame} onReset={resetGame} />
     </View>
   );
 }
