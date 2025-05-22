@@ -45,6 +45,13 @@ export default function Taquin() {
     setIsReset(!isReset);
   };
 
+  const onSelect = (newImage) => {
+    setSourcePicture(newImage);
+    setScore(0);
+    setIsVictory(false);
+    setGameId(!gameId)
+  };
+
   return (
     <View style={styles.container} onLayout={onLayout}>
       <Modal
@@ -57,9 +64,7 @@ export default function Taquin() {
           style={styles.modalContainer}
           onPress={() => setModalVisible(false)}
         >
-          <View
-            style={styles.modalContent}
-          >
+          <View style={styles.modalContent}>
             <Text style={styles.modalText}>🏆 WIN WIN 🏆</Text>
           </View>
         </Pressable>
@@ -69,9 +74,7 @@ export default function Taquin() {
         <Score value={score} />
         {isVictory ? (
           <Image
-            source={{
-              uri: "https://www.freedigitalphotos.net/images/img/homepage/87357.jpg",
-            }}
+            source={sourcePicture}
             style={{ width: dimension, height: dimension, resizeMode: "cover" }}
           />
         ) : (
@@ -85,7 +88,7 @@ export default function Taquin() {
           />
         )}
       </View>
-      <PictureSelector />
+      <PictureSelector onSelect={onSelect} />
       <Footer onNew={newGame} onReset={resetGame} />
     </View>
   );

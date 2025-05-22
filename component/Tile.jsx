@@ -7,8 +7,8 @@ export default function Tile({ tileSize, value, sourcePicture }) {
   //   return <View style={[styles.tile, { width: tileSize, height: tileSize }]} />;
   // }
 
-  const col = (value===0 ? 8 : value- 1) % 3;
-  const row = Math.floor((value===0 ? 8 : value- 1) / 3);
+  const col = (value === 0 ? 8 : value - 1) % 3;
+  const row = Math.floor((value === 0 ? 8 : value - 1) / 3);
   const offsetX = -col * tileSize;
   const offsetY = -row * tileSize;
 
