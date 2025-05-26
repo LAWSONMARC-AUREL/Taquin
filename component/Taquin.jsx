@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { View, StyleSheet, Modal, Text, Pressable } from "react-native";
+import { View, StyleSheet, Modal, Text, Pressable} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image } from "expo-image";
-import Title from "./Title";
 import TileGrid from "./TileGrid";
 import PictureSelector from "./PictureSelector";
 import Footer from "./Footer";
@@ -29,9 +29,10 @@ export default function Taquin() {
     setScore(score + 1);
   };
 
-  const handleVictory = () => {
+  const handleVictory = (initialeState) => {
     setIsVictory(true);
     setModalVisible(true);
+    saveScore(score);
   };
 
   const newGame = () => {
@@ -51,6 +52,24 @@ export default function Taquin() {
     setIsVictory(false);
     setGameId(!gameId);
   };
+
+  const saveScore = async (newScore,initialState) => {
+    const key = "taquin_scores";
+    try {
+      const data = await AsyncStorage.getItem(key);
+      let scores = data ? JSON.parse(data) : [];
+
+      if (!scores.includes(newScore)) {
+        scores.push(newScore);
+        scores.sort((a, b) => a - b);
+        scores = scores.slice(0, 5);
+        await AsyncStorage.setItem(key, JSON.stringify(scores));
+      }
+    } catch (e) {
+      console.error("Erreur enregistrement score", e);
+    }
+  };
+
 
   return (
     <View style={styles.container} onLayout={onLayout}>

@@ -14,7 +14,7 @@ function getNeighbors(index) {
 function shuffleTiles(tilesValues) {
   let shuffledTiles = [...tilesValues];
   let emptyTile = shuffledTiles.indexOf(0);
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 1; i++) {
     const voisins = getNeighbors(emptyTile);
     const randomNeighbor = voisins[Math.floor(Math.random() * voisins.length)];
     let temp = shuffledTiles[emptyTile];
