@@ -31,7 +31,7 @@ export default function Tile({ tileSize, value, sourcePicture }) {
           position: "absolute",
           left: offsetX,
           top: offsetY,
-          opacity: value===0 ? 0.25: 1,
+          opacity: value === 0 ? 0.25 : 1,
         }}
       />
       <Text style={styles.text}>{value}</Text>

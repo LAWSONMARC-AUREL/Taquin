@@ -49,7 +49,7 @@ export default function Taquin() {
     setSourcePicture(newImage);
     setScore(0);
     setIsVictory(false);
-    setGameId(!gameId)
+    setGameId(!gameId);
   };
 
   return (
@@ -69,7 +69,6 @@ export default function Taquin() {
           </View>
         </Pressable>
       </Modal>
-      <Title />
       <View>
         <Score value={score} />
         {isVictory ? (
