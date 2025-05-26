@@ -41,7 +41,7 @@ export default function TileGrid({
 
   useEffect(() => {
     if (tilesValues.every((val, index) => val === solvedState[index])) {
-      onVictory();
+      onVictory(initialStateTiles);
     }
   }, [tilesValues]);
 
@@ -77,8 +77,12 @@ export default function TileGrid({
     >
       {/*<Text style={styles.text}>TileGrid</Text>*/}
       {tilesValues.map((val, index) => (
-        <TouchableOpacity style={{width: tileSize, height: tileSize}} key={index} onPress={() => tilePress(val)}>
-          <Tile  sourcePicture={sourcePicture} value={val} tileSize={tileSize} />
+        <TouchableOpacity
+          style={{ width: tileSize, height: tileSize }}
+          key={index}
+          onPress={() => tilePress(val)}
+        >
+          <Tile sourcePicture={sourcePicture} value={val} tileSize={tileSize} />
         </TouchableOpacity>
       ))}
     </View>

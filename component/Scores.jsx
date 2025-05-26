@@ -1,18 +1,29 @@
 import React, { useEffect, useState } from "react";
-import { Button, Modal, Pressable, View, Text } from "react-native";
+import { Button, Modal, Pressable, View, Text, FlatList, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function Scores() {
   const [scores, setScores] = useState([]);
   const [showModal, setShowModal] = useState(false);
-  const SCORES_KEY = "taquin_scores";
 
   const loadScores = async () => {
     try {
-      const json = await AsyncStorage.getItem(SCORES_KEY);
-      if (json != null) {
-        setScores(JSON.parse(json));
-      }
+      const keys = await AsyncStorage.getAllKeys();
+      const stores = await AsyncStorage.multiGet(keys);
+
+      const parsedScores = stores
+        .map(([key, value]) => {
+          try {
+            const score = JSON.parse(value);
+            return { key, score };
+          } catch (e) {
+            console.warn(`Erreur parsing JSON pour la clé ${key}:`, e);
+            return null;
+          }
+        })
+        .filter((item) => item !== null);
+
+      setScores(parsedScores);
     } catch (e) {
       console.error("Erreur chargement scores", e);
     }
@@ -20,7 +31,7 @@ export default function Scores() {
 
   const clearScores = async () => {
     try {
-      await AsyncStorage.removeItem(SCORES_KEY);
+      await AsyncStorage.clear();
       setScores([]);
     } catch (e) {
       console.error("Erreur suppression scores", e);
@@ -44,39 +55,34 @@ export default function Scores() {
     loadScores();
   }, []);
 
+  console.log(scores);
   return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+    <View style={styles.container}>
       {scores.length === 0 ? (
-        <Text>Aucun score enregistré.</Text>
+        <Text style={styles.emptyText}>Aucun score enregistré.</Text>
       ) : (
-        scores.map((item, index) => (
-          <Text key={index}>
-            Grille {item.dimension}x{item.dimension} : {item.score} coups
-          </Text>
-        ))
+        <FlatList
+          data={scores}
+          keyExtractor={(item) => item.key}
+          renderItem={({ item }) => (
+            <Text style={styles.scoreItem}>
+              Configuration : {item.key} | Score : {item.score}
+            </Text>
+          )}
+        />
       )}
-      <Pressable onPress={confirmClear} style={{ marginTop: 20 }}>
-        <Text style={{ color: "red" }}>🗑️ Réinitialiser les scores</Text>
+
+      <Pressable onPress={confirmClear}>
+        <Text style={{ alignSelf: "center", fontWeight: "bold", color: "red" }}>
+          Réinitialiser les scores
+        </Text>
       </Pressable>
+
       <Modal visible={showModal} transparent={true} animationType="none">
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-            backgroundColor: "#00000088",
-          }}
-        >
-          <View
-            style={{
-              backgroundColor: "white",
-              padding: 20,
-              width: 250,
-              alignItems: "center",
-            }}
-          >
-            <Text>Supprimer tous les scores ?</Text>
-            <View style={{ marginTop: 20 }}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalText}>Supprimer tous les scores ?</Text>
+            <View style={styles.modalButtons}>
               <Button title="Oui" onPress={handleConfirm} />
               <Button title="Annuler" onPress={handleCancel} />
             </View>
@@ -86,3 +92,40 @@ export default function Scores() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    backgroundColor: "#F8F9FA",
+    paddingHorizontal: 16,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#00000088",
+  },
+  modalContent: {
+    backgroundColor: "white",
+    padding: 20,
+    width: 250,
+    alignItems: "center",
+    borderRadius: 10,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+  },
+  modalText: {
+    fontSize: 16,
+    fontWeight: "500",
+    textAlign: "center",
+  },
+  modalButtons: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 20,
+    width: "100%",
+    gap: 10,
+  },
+});

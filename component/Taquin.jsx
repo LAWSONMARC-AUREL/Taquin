@@ -29,10 +29,10 @@ export default function Taquin() {
     setScore(score + 1);
   };
 
-  const handleVictory = (initialeState) => {
+  const handleVictory = (initialSate) => {
     setIsVictory(true);
     setModalVisible(true);
-    saveScore(score);
+    saveScore(score, initialSate);
   };
 
   const newGame = () => {
@@ -53,23 +53,19 @@ export default function Taquin() {
     setGameId(!gameId);
   };
 
-  const saveScore = async (newScore,initialState) => {
-    const key = "taquin_scores";
+  const saveScore = async (newScore, initialState) => {
+    const key = `[${initialState.join("_")}]`;
     try {
       const data = await AsyncStorage.getItem(key);
-      let scores = data ? JSON.parse(data) : [];
+      const storedScore = data ? JSON.parse(data) : null;
 
-      if (!scores.includes(newScore)) {
-        scores.push(newScore);
-        scores.sort((a, b) => a - b);
-        scores = scores.slice(0, 5);
-        await AsyncStorage.setItem(key, JSON.stringify(scores));
+      if (storedScore === null || newScore > storedScore) {
+        await AsyncStorage.setItem(key, JSON.stringify(newScore));
       }
     } catch (e) {
       console.error("Erreur enregistrement score", e);
     }
   };
-
 
   return (
     <View style={styles.container} onLayout={onLayout}>
